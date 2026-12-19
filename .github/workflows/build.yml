@@ -1,0 +1,42 @@
+
+name: Build Noor Islam APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: تحميل المشروع
+        uses: actions/checkout@v4
+
+      - name: إعداد Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: إعداد Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: فك ضغط المشروع
+        run: |
+          mkdir extracted
+          unzip -q ./*.zip -d extracted
+
+      - name: بناء تطبيق Android
+        run: gradle -p extracted/noor_islam_android assembleDebug
+
+      - name: حفظ APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Noor-Islam-APK
+          path: extracted/noor_islam_android/app/build/outputs/apk/debug/app-debug.apk
